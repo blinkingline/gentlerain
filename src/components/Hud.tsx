@@ -1,15 +1,29 @@
 import { COLOR_HEX } from '../data/tiles'
+import { rotateTile } from '../engine/gameReducer'
 import { COLORS, type GameState } from '../types'
-import { TileView } from './TileView'
+import { TileView, TILE_SIZE } from './TileView'
 
-export function Hud({ state }: { state: GameState }) {
+export function Hud({ state, onRotate }: { state: GameState; onRotate: () => void }) {
+  const rotatedDrawnTile =
+    state.drawnTile && rotateTile(state.drawnTile, state.drawnRotation)
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 mb-4 px-1">
       <div className="flex items-center gap-3">
         <span className="text-sky-300/70 text-sm">Draw:</span>
-        <div className="relative" style={{ width: 82, height: 82 }}>
-          {state.drawnTile && <TileView tile={state.drawnTile} />}
+        <div className="relative" style={{ width: TILE_SIZE, height: TILE_SIZE, margin: TILE_SIZE * 0.25 }}>
+          {rotatedDrawnTile && <TileView tile={rotatedDrawnTile} />}
         </div>
+        {state.drawnTile && (
+          <button
+            onClick={onRotate}
+            aria-label="Rotate tile"
+            title="Rotate tile"
+            className="rounded-full w-9 h-9 flex items-center justify-center bg-slate-700/70 hover:bg-slate-600 text-sky-100 text-lg transition-colors"
+          >
+            ⟳
+          </button>
+        )}
       </div>
 
       <div className="flex items-center gap-1.5">

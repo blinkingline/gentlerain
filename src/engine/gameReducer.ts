@@ -17,12 +17,23 @@ export const initialState: GameState = {
   deck: [],
   board: new Map(),
   drawnTile: null,
+  drawnRotation: 0,
   validPlacements: [],
   blossomsPlayed: {},
   pendingBlossomChoice: null,
   squareQueue: [],
   discarded: 0,
   score: 0,
+}
+
+/** Rotate a tile's edges clockwise by `times` 90° turns. */
+export function rotateTile(tile: Tile, times: number): Tile {
+  const n = ((times % 4) + 4) % 4
+  let t = tile
+  for (let i = 0; i < n; i++) {
+    t = { ...t, top: t.left, right: t.top, bottom: t.right, left: t.bottom }
+  }
+  return t
 }
 
 function edgeMatches(a: Tile, b: PlacedTile, dir: 'up' | 'down' | 'left' | 'right'): boolean {
@@ -85,6 +96,13 @@ function squareCandidateColors(board: Board, x: number, y: number): Color[] | nu
   return Array.from(new Set(colors))
 }
 
+function hasPlacementInAnyRotation(board: Board, tile: Tile): boolean {
+  for (let r = 0; r < 4; r++) {
+    if (getValidPlacements(board, rotateTile(tile, r)).length > 0) return true
+  }
+  return false
+}
+
 function drawUntilPlaceable(state: GameState): GameState {
   let deck = state.deck.slice()
   let discarded = state.discarded
@@ -96,14 +114,14 @@ function drawUntilPlaceable(state: GameState): GameState {
         deck,
         discarded,
         drawnTile: null,
+        drawnRotation: 0,
         validPlacements: [],
         phase: 'lost',
         score: Object.keys(state.blossomsPlayed).length,
       }
     }
     const [tile, ...rest] = deck
-    const vp = getValidPlacements(state.board, tile)
-    if (vp.length === 0) {
+    if (!hasPlacementInAnyRotation(state.board, tile)) {
       deck = rest
       discarded += 1
       continue
@@ -113,7 +131,8 @@ function drawUntilPlaceable(state: GameState): GameState {
       deck: rest,
       discarded,
       drawnTile: tile,
-      validPlacements: vp,
+      drawnRotation: 0,
+      validPlacements: getValidPlacements(state.board, tile),
     }
   }
 }
@@ -179,14 +198,26 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESTART':
       return startGame()
 
+    case 'ROTATE_TILE': {
+      if (!state.drawnTile) return state
+      const drawnRotation = (state.drawnRotation + 1) % 4
+      const rotated = rotateTile(state.drawnTile, drawnRotation)
+      return {
+        ...state,
+        drawnRotation,
+        validPlacements: getValidPlacements(state.board, rotated),
+      }
+    }
+
     case 'PLACE_TILE': {
       if (!state.drawnTile) return state
       const { x, y } = action.coord
       const stillValid = state.validPlacements.some((c) => c.x === x && c.y === y)
       if (!stillValid) return state
 
+      const rotated = rotateTile(state.drawnTile, state.drawnRotation)
       const board: Board = new Map(state.board)
-      board.set(coordKey(x, y), { ...state.drawnTile, x, y })
+      board.set(coordKey(x, y), { ...rotated, x, y })
 
       const squareQueue: Coord[] = [
         { x: x - 1, y: y - 1 },
@@ -199,6 +230,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         board,
         drawnTile: null,
+        drawnRotation: 0,
         validPlacements: [],
         squareQueue,
       })

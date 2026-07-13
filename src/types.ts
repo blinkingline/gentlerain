@@ -62,6 +62,8 @@ export interface GameState {
   deck: Tile[]
   board: Board
   drawnTile: Tile | null
+  /** Number of clockwise 90° turns (0-3) applied to drawnTile before placement. */
+  drawnRotation: number
   validPlacements: Coord[]
   blossomsPlayed: Partial<Record<Color, Blossom>>
   pendingBlossomChoice: PendingBlossomChoice | null
@@ -74,6 +76,7 @@ export interface GameState {
 export type GameAction =
   | { type: 'START_GAME' }
   | { type: 'PLACE_TILE'; coord: Coord }
+  | { type: 'ROTATE_TILE' }
   | { type: 'CHOOSE_BLOSSOM'; color: Color }
   | { type: 'RESTART' }
 

@@ -32,7 +32,7 @@ export default function App() {
 
         {state.phase === 'playing' && (
           <>
-            <Hud state={state} />
+            <Hud state={state} onRotate={() => dispatch({ type: 'ROTATE_TILE' })} />
             <GameBoard state={state} onPlace={(x, y) => dispatch({ type: 'PLACE_TILE', coord: { x, y } })} />
             {state.pendingBlossomChoice && (
               <BlossomChoiceModal

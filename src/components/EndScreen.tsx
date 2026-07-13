@@ -19,7 +19,7 @@ export function EndScreen({
       </h2>
       <p className="text-sky-200/80 max-w-md leading-relaxed">
         {won
-          ? 'You stand at the edge of the lake, admiring the view.'
+          ? `You stand at the edge of the lake, admiring the view. ${state.deck.length} tile${state.deck.length === 1 ? '' : 's'} remained in the pile.`
           : `${blossomCount} of 8 blossoms opened before the tiles ran out.`}
       </p>
       <p className="text-2xl text-amber-200">Score: {state.score}</p>

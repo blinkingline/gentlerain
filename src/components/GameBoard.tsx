@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from 'react'
 import type { GameState } from '../types'
 import { TileView, TILE_SIZE } from './TileView'
 import { BlossomToken } from './BlossomToken'
+
+const MIN_SCALE = 0.22
 
 export function GameBoard({
   state,
@@ -20,9 +23,38 @@ export function GameBoard({
   const width = (maxX - minX + 1) * TILE_SIZE
   const height = (maxY - minY + 1) * TILE_SIZE
 
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const compute = () => {
+      const pad = 32 // room for edge-flowers hanging past the outermost tiles
+      const factor = Math.min((el.clientWidth - pad) / width, (el.clientHeight - pad) / height, 1)
+      setScale(Math.max(factor, MIN_SCALE))
+    }
+    compute()
+    const ro = new ResizeObserver(compute)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [width, height])
+
   return (
-    <div className="overflow-auto rounded-xl bg-slate-800/40 p-6" style={{ maxHeight: '65vh' }}>
-      <div className="relative" style={{ width, height }}>
+    <div
+      ref={containerRef}
+      className="relative overflow-auto rounded-xl bg-slate-800/40"
+      style={{ height: '72vh' }}
+    >
+      <div
+        className="absolute top-1/2 left-1/2"
+        style={{
+          width,
+          height,
+          transform: `translate(-50%, -50%) scale(${scale})`,
+          transformOrigin: 'center center',
+        }}
+      >
         {placedCoords.map((tile) => (
           <div
             key={`${tile.x},${tile.y}`}

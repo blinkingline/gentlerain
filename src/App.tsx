@@ -25,7 +25,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-sky-50">
-      <div className="max-w-3xl mx-auto px-4 py-8">
+      <div
+        className={`mx-auto px-4 py-8 ${state.phase === 'playing' ? 'max-w-6xl' : 'max-w-3xl'}`}
+      >
         {state.phase === 'start' && (
           <StartScreen stats={stats} onStart={() => dispatch({ type: 'START_GAME' })} />
         )}

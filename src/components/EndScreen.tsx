@@ -32,6 +32,9 @@ export function EndScreen({
       >
         Return to the lake
       </button>
+      <a href="https://games.geeb.us" className="text-sm text-sky-300/70 hover:text-sky-200 underline">
+        ← Back to Games Hub
+      </a>
     </div>
   )
 }

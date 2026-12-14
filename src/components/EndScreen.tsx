@@ -28,7 +28,7 @@ export function EndScreen({
       </p>
       <button
         onClick={onRestart}
-        className="mt-2 rounded-full bg-sky-500/80 hover:bg-sky-400 px-8 py-3 text-lg text-white shadow-lg transition-colors"
+        className="btn mt-2 text-lg" style={{ padding: "10px 28px" }}
       >
         Return to the lake
       </button>

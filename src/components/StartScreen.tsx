@@ -10,7 +10,7 @@ export function StartScreen({ stats, onStart }: { stats: Stats; onStart: () => v
       </p>
       <button
         onClick={onStart}
-        className="rounded-full bg-sky-500/80 hover:bg-sky-400 px-8 py-3 text-lg text-white shadow-lg transition-colors"
+        className="btn mt-2 text-lg" style={{ padding: "10px 28px" }}
       >
         Begin
       </button>

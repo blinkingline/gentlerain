@@ -19,7 +19,7 @@ export function Hud({ state, onRotate }: { state: GameState; onRotate: () => voi
             onClick={onRotate}
             aria-label="Rotate tile"
             title="Rotate tile"
-            className="rounded-full w-9 h-9 flex items-center justify-center bg-slate-700/70 hover:bg-slate-600 text-sky-100 text-lg transition-colors"
+            className="btn alt text-lg" style={{ width: 36, height: 36, padding: 0, borderRadius: 99 }}
           >
             ⟳
           </button>

@@ -6,7 +6,10 @@ import { StartScreen } from './components/StartScreen'
 import { EndScreen } from './components/EndScreen'
 import { GameBoard } from './components/GameBoard'
 import { Hud } from './components/Hud'
+import { reportSolo } from './vendor/geebkit/client'
 import { BlossomChoiceModal } from './components/BlossomChoiceModal'
+
+const HUB = location.hostname.endsWith('geeb.us') ? 'https://games.geeb.us' : ''
 
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, initialState)
@@ -21,6 +24,7 @@ export default function App() {
     if (recordedRef.current) return
     recordedRef.current = true
     setStats(recordGame(state.score))
+    reportSolo(HUB, { game: 'gentlerain', outcome: state.phase === 'won' ? 'won' : 'lost', score: state.score, detail: state.phase === 'won' ? 'All eight lilies bloomed.' : 'The rain ended before every lily bloomed.' })
   }, [state.phase, state.score])
 
   return (

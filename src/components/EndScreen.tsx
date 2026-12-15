@@ -1,12 +1,15 @@
 import type { GameState, Stats } from '../types'
+import { SoloBgg } from './SoloBgg'
 
 export function EndScreen({
   state,
   stats,
+  soloId,
   onRestart,
 }: {
   state: GameState
   stats: Stats
+  soloId: string
   onRestart: () => void
 }) {
   const won = state.phase === 'won'
@@ -26,6 +29,7 @@ export function EndScreen({
       <p className="text-sm text-sky-300/60">
         Best score: {stats.bestScore} &middot; Visits to the lake: {stats.gamesPlayed}
       </p>
+      <SoloBgg game="gentlerain" id={soloId} objectId={334011} summary={`A Gentle Rain, played solo. ${won ? 'All eight lilies bloomed.' : 'The rain ended first.'} Score ${state.score}.`} />
       <button
         onClick={onRestart}
         className="btn mt-2 text-lg" style={{ padding: "10px 28px" }}
